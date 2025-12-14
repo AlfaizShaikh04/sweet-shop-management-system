@@ -45,3 +45,34 @@ def test_purchase_fails_when_out_of_stock():
 
     with pytest.raises(ValueError):
         purchase_sweet(sweet.id)
+
+from app.sweets.service import add_sweet, search_sweets
+
+
+def test_search_sweets_by_name():
+    add_sweet("Rasgulla", "Indian", 20.0, 10)
+    add_sweet("Chocolate Bar", "Western", 30.0, 5)
+
+    results = search_sweets(name="ras")
+
+    assert len(results) == 1
+    assert results[0].name == "Rasgulla"
+
+
+def test_search_sweets_by_category():
+    add_sweet("Kaju Katli", "Indian", 25.0, 8)
+    add_sweet("Brownie", "Western", 40.0, 6)
+
+    results = search_sweets(category="indian")
+
+    assert all(s.category == "Indian" for s in results)
+
+
+def test_search_sweets_by_price_range():
+    add_sweet("Peda", "Indian", 10.0, 10)
+    add_sweet("Cake", "Western", 50.0, 4)
+
+    results = search_sweets(min_price=5.0, max_price=20.0)
+
+    assert len(results) == 1
+    assert results[0].name == "Peda"
