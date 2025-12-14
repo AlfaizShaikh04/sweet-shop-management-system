@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+
+# Pytest
+.pytest_cache/
+
+# Database
+*.db
+
+# OS
+.DS_Store

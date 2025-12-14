@@ -1,3 +1,17 @@
+def setup_function():
+    _reset_sweets()
+
+
+from app.sweets.service import (
+    add_sweet,
+    list_sweets,
+    purchase_sweet,
+    search_sweets,
+    _reset_sweets,
+)
+
+
+
 from app.sweets.service import add_sweet, list_sweets
 
 
@@ -13,10 +27,18 @@ def test_add_sweet_creates_new_sweet():
     assert sweet.name == "Ladoo"
     assert sweet.quantity == 100
 
-
 def test_list_sweets_returns_added_sweets():
+    add_sweet(
+        name="Ladoo",
+        category="Indian",
+        price=10.0,
+        quantity=100
+    )
+
     sweets = list_sweets()
-    assert len(sweets) >= 1
+
+    assert len(sweets) == 1
+    assert sweets[0].name == "Ladoo"
 
 import pytest
 from app.sweets.service import add_sweet, purchase_sweet

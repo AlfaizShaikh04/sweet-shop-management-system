@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 from app.database import SessionLocal, engine
 from app.models import SweetModel, Base
 from dataclasses import dataclass
+from app.auth.jwt import create_access_token
 
 
 @dataclass
@@ -117,5 +118,30 @@ def search_sweets(
             )
             for s in sweets
         ]
+    finally:
+        db.close()
+
+def login_user(email: str, password: str):
+    db = SessionLocal()
+    try:
+        user = db.query(UserModel).filter(UserModel.email == email).first()
+
+        if not user:
+            raise ValueError("Invalid credentials")
+
+        if not pwd_context.verify(password, user.password_hash):
+            raise ValueError("Invalid credentials")
+
+        token = create_access_token(
+            data={
+                "sub": user.email,
+                "role": user.role
+            }
+        )
+
+        return {
+            "access_token": token,
+            "token_type": "bearer"
+        }
     finally:
         db.close()
