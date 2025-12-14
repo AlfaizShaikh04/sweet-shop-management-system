@@ -42,3 +42,36 @@ def purchase_sweet(sweet_id: int):
 
     sweet.quantity -= 1
     return sweet
+
+def search_sweets(
+    name: str | None = None,
+    category: str | None = None,
+    min_price: float | None = None,
+    max_price: float | None = None,
+):
+    results = list(_sweets.values())
+
+    if name:
+        results = [
+            s for s in results
+            if name.lower() in s.name.lower()
+        ]
+
+    if category:
+        results = [
+            s for s in results
+            if category.lower() in s.category.lower()
+        ]
+
+    if min_price is not None:
+        results = [s for s in results if s.price >= min_price]
+
+    if max_price is not None:
+        results = [s for s in results if s.price <= max_price]
+
+    return results
+
+def _reset_sweets():
+    global _sweets, _next_id
+    _sweets = {}
+    _next_id = 1
