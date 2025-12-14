@@ -30,3 +30,15 @@ def add_sweet(name: str, category: str, price: float, quantity: int):
 
 def list_sweets():
     return list(_sweets.values())
+
+def purchase_sweet(sweet_id: int):
+    if sweet_id not in _sweets:
+        raise ValueError("Sweet not found")
+
+    sweet = _sweets[sweet_id]
+
+    if sweet.quantity <= 0:
+        raise ValueError("Sweet out of stock")
+
+    sweet.quantity -= 1
+    return sweet
