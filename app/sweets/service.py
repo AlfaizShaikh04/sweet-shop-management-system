@@ -1,77 +1,59 @@
+from sqlalchemy.orm import Session
+from app.database import SessionLocal
+from app.models import SweetModel
+
+
+def _get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
 class Sweet:
-    def __init__(self, sweet_id: int, name: str, category: str, price: float, quantity: int):
-        self.id = sweet_id
+    def __init__(self, id: int, name: str, category: str, price: float, quantity: int):
+        self.id = id
         self.name = name
         self.category = category
         self.price = price
         self.quantity = quantity
 
 
-_sweets = {}
-_next_id = 1
-
-
 def add_sweet(name: str, category: str, price: float, quantity: int):
-    global _next_id
+    db: Session = next(_get_db())
 
-    sweet = Sweet(
-        sweet_id=_next_id,
+    sweet = SweetModel(
         name=name,
         category=category,
         price=price,
         quantity=quantity
     )
 
-    _sweets[_next_id] = sweet
-    _next_id += 1
+    db.add(sweet)
+    db.commit()
+    db.refresh(sweet)
 
-    return sweet
+    return Sweet(
+        id=sweet.id,
+        name=sweet.name,
+        category=sweet.category,
+        price=sweet.price,
+        quantity=sweet.quantity
+    )
 
 
 def list_sweets():
-    return list(_sweets.values())
+    db: Session = next(_get_db())
+    sweets = db.query(SweetModel).all()
 
-def purchase_sweet(sweet_id: int):
-    if sweet_id not in _sweets:
-        raise ValueError("Sweet not found")
-
-    sweet = _sweets[sweet_id]
-
-    if sweet.quantity <= 0:
-        raise ValueError("Sweet out of stock")
-
-    sweet.quantity -= 1
-    return sweet
-
-def search_sweets(
-    name: str | None = None,
-    category: str | None = None,
-    min_price: float | None = None,
-    max_price: float | None = None,
-):
-    results = list(_sweets.values())
-
-    if name:
-        results = [
-            s for s in results
-            if name.lower() in s.name.lower()
-        ]
-
-    if category:
-        results = [
-            s for s in results
-            if category.lower() in s.category.lower()
-        ]
-
-    if min_price is not None:
-        results = [s for s in results if s.price >= min_price]
-
-    if max_price is not None:
-        results = [s for s in results if s.price <= max_price]
-
-    return results
-
-def _reset_sweets():
-    global _sweets, _next_id
-    _sweets = {}
-    _next_id = 1
+    return [
+        Sweet(
+            id=s.id,
+            name=s.name,
+            category=s.category,
+            price=s.price,
+            quantity=s.quantity
+        )
+        for s in sweets
+    ]
